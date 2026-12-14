@@ -1,13 +1,12 @@
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.support.ui import WebDriverWait
+from page_object.base_page import BasePage
 
-class MainPage:
+class MainPage(BasePage):
     COOKIE_BUTTON = (By.ID, "rcc-confirm-button")
     QUESTIONS_SECTION = (By.CLASS_NAME, "Home_SubHeader__zwi_E")
 
-    ORDER_BUTTON_HEADER = (By.CLASS_NAME, "Button_Button__ra12g")
-    ORDER_BUTTON_MAIN = (By.CSS_SELECTOR, ".Button_Button__ra12g.Button_UltraBig__UU3Lp")
+    ORDER_BUTTON_HEADER = (By.XPATH, "(//button[normalize-space()='Заказать'])[1]")
+    ORDER_BUTTON_MAIN = (By.XPATH, "(//button[normalize-space()='Заказать'])[2]")
     
     QUESTIONS = [
         (
@@ -51,26 +50,17 @@ class MainPage:
             "Да, обязательно. Всем самокатов! И Москве, и Московской области."
         ),
     ]
-    
-    def __init__(self, driver):
-        self.driver = driver
-        self.wait = WebDriverWait(driver, 10)
-          
-    def open(self, url):
-        self.driver.get(url)
-        
+              
     def accept_cookies(self):
-        self.wait.until(EC.element_to_be_clickable(self.COOKIE_BUTTON)).click() 
+        self.click_element(self.COOKIE_BUTTON)
         
     def click_question(self, question_locator):
-        question = self.driver.find_element(*question_locator)
-        self.driver.execute_script("arguments[0].scrollIntoView();", question)
-        self.wait.until(EC.element_to_be_clickable(question_locator)).click()     
+        self.scroll_to_element(question_locator)
+        self.click_element(question_locator)    
     
     def get_answer(self, answer_locator):
-        return self.wait.until(EC.visibility_of_element_located(answer_locator)).text
+        return self.get_element_text(answer_locator)
         
     def click_order_button(self, button_locator):
-        order_button = self.driver.find_element(*button_locator)
-        self.driver.execute_script("arguments[0].scrollIntoView();", order_button)
-        self.wait.until(EC.element_to_be_clickable(button_locator)).click()
+        self.scroll_to_element(button_locator)
+        self.click_element(button_locator)

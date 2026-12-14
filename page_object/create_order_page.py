@@ -1,8 +1,7 @@
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.support.ui import WebDriverWait
+from page_object.base_page import BasePage
 
-class CreateOrderPage:
+class CreateOrderPage(BasePage):
     CLIENT_INFO_HEADER = (By.XPATH, "//div[text()='Для кого самокат']")
     NAME_INPUT = (By.XPATH, "//input[@placeholder='* Имя']")
     SURNAME_INPUT = (By.XPATH, "//input[@placeholder='* Фамилия']")
@@ -28,55 +27,48 @@ class CreateOrderPage:
     YES_BUTTON = (By.XPATH, "//button[text()='Да']")
     ORDER_SUCCESS_MODAL = (By.XPATH, "//div[contains(@class, 'Order_ModalHeader') and contains(normalize-space(.), 'Заказ оформлен')]")
     VIEW_STATUS_BUTTON = (By.XPATH, "//button[text()='Посмотреть статус']")
-    
-    def __init__(self, driver):
-        self.driver = driver
-        self.wait = WebDriverWait(driver, 10)
           
     def wait_for_client_info_header(self):
-        self.wait.until(EC.visibility_of_element_located(self.CLIENT_INFO_HEADER))
-    
-    def set_value(self, locator, value):
-        field = self.driver.find_element(*locator)
-        field.send_keys(value)
+        self.wait_for_element_visible(self.CLIENT_INFO_HEADER)
+
     
     def fill_client_info (self, order_data):
-        self.set_value(self.NAME_INPUT, order_data["name"])
-        self.set_value(self.SURNAME_INPUT, order_data["surname"])
-        self.set_value(self.ADDRESS_INPUT, order_data["address"])
+        self.send_keys_to_element(self.NAME_INPUT, order_data["name"])
+        self.send_keys_to_element(self.SURNAME_INPUT, order_data["surname"])
+        self.send_keys_to_element(self.ADDRESS_INPUT, order_data["address"])
 
-        self.driver.find_element(*self.METRO_INPUT).click()
+        self.click_element(self.METRO_INPUT)
         metro_option = (By.XPATH, self.METRO_OPTION[1].format(order_data["metro"]))
-        self.wait.until(EC.element_to_be_clickable(metro_option)).click()
+        self.click_element(metro_option)
 
-        self.set_value(self.PHONE_INPUT, order_data["phone"])
-        self.wait.until(EC.element_to_be_clickable(self.NEXT_BUTTON)).click()    
+        self.send_keys_to_element(self.PHONE_INPUT, order_data["phone"])
+        self.click_element(self.NEXT_BUTTON)    
 
     def wait_for_rent_info_header(self):
-        self.wait.until(EC.visibility_of_element_located(self.RENT_INFO_HEADER))
+        self.wait_for_element_visible(self.RENT_INFO_HEADER)
     
     def fill_rent_info(self, order_data):
-        self.wait.until(EC.element_to_be_clickable(self.DELIVERY_DATE_INPUT)).click()
-        self.wait.until(EC.element_to_be_clickable(order_data["date_locator"])).click()
-        
-        self.wait.until(EC.element_to_be_clickable(self.RENTAL_PERIOD_DROPDOWN)).click()
-        self.wait.until(EC.element_to_be_clickable(order_data["rental_period_locator"])).click()
+        self.click_element(self.DELIVERY_DATE_INPUT)
+        self.click_element(order_data["date_locator"])
 
-        self.wait.until(EC.element_to_be_clickable(order_data["color_locator"])).click()
+        self.click_element(self.RENTAL_PERIOD_DROPDOWN)
+        self.click_element(order_data["rental_period_locator"])
 
-        self.set_value(self.COMMENT_INPUT, order_data["comment"])
+        self.click_element(order_data["color_locator"])
+
+        self.send_keys_to_element(self.COMMENT_INPUT, order_data["comment"])
                 
     def click_order_button(self):
-        self.wait.until(EC.element_to_be_clickable(self.ORDER_BUTTON_MIDDLE)).click()
+        self.click_element(self.ORDER_BUTTON_MIDDLE)
         
     def wait_for_order_modal_header(self):
-        self.wait.until(EC.visibility_of_element_located(self.ORDER_MODAL_HEADER))
+        self.wait_for_element_visible(self.ORDER_MODAL_HEADER)
     
     def confirm_order(self):
-        self.wait.until(EC.element_to_be_clickable(self.YES_BUTTON)).click()
+        self.click_element(self.YES_BUTTON)
         
     def check_order_created(self):
-        return self.wait.until(EC.visibility_of_element_located(self.ORDER_SUCCESS_MODAL)).text
+        return self.get_element_text(self.ORDER_SUCCESS_MODAL)
 
     def open_order_status(self):
-        self.wait.until(EC.element_to_be_clickable(self.VIEW_STATUS_BUTTON)).click()
+        self.click_element(self.VIEW_STATUS_BUTTON)
