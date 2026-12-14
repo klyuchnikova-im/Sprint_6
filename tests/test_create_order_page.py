@@ -1,7 +1,5 @@
 import allure
 import pytest
-from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.support.ui import WebDriverWait
 
 from constants import MAIN_PAGE_URL, YANDEX_URL, CREATE_ORDER_URL
 from page_object.main_page import MainPage
@@ -46,10 +44,10 @@ class TestCreateOrder:
 
         with allure.step("Нажать верхнюю кнопку «Заказать»"):
             main_page.click_order_button(MainPage.ORDER_BUTTON_HEADER)
-
+    
         with allure.step("Проверить URL страницы создания заказа"):
-            assert driver.current_url == CREATE_ORDER_URL
-
+            assert main_page.get_current_url() == CREATE_ORDER_URL
+    
     @allure.title("Проверка перехода к оформлению заказа через центральную кнопку «Заказать»")
     def test_main_order_button(self, driver):
         main_page = MainPage(driver)
@@ -61,7 +59,7 @@ class TestCreateOrder:
             main_page.click_order_button(MainPage.ORDER_BUTTON_MAIN)
 
         with allure.step("Проверить URL страницы создания заказа"):
-            assert driver.current_url == CREATE_ORDER_URL
+            assert main_page.get_current_url() == CREATE_ORDER_URL
 
     @pytest.mark.parametrize("order_data", ORDER_DATA)
     @allure.title("Проверка оформления заказа самоката")
@@ -105,31 +103,28 @@ class TestCreateOrder:
             order_page.open_order_status()
 
         with allure.step("Проверить отображение статуса заказа"):
-            assert order_status_page.get_order_status().text == "Самокат на складе"
+            assert order_status_page.get_element_text(OrderStatusPage.ORDER_STATUS) == "Самокат на складе"
 
         with allure.step("Проверить номер телефона в заказе"):
             assert order_status_page.get_phone_value() == order_data["phone"]
 
         with allure.step("Проверить переход по логотипу Яндекса"):
-            old_windows = driver.window_handles
+            old_windows = order_status_page.get_window_handles()
+
             order_status_page.click_yandex_logo()
 
-            WebDriverWait(driver, 15).until(
-                EC.new_window_is_opened(old_windows)
-            )
+            order_status_page.wait_for_new_window(old_windows)
 
-            driver.switch_to.window(driver.window_handles[-1])
+            new_windows = order_status_page.get_window_handles()
+            order_status_page.switch_to_window(new_windows[-1])
 
-            WebDriverWait(driver, 15).until(
-                EC.url_contains(YANDEX_URL)
-            )
-            assert YANDEX_URL in driver.current_url
+            order_status_page.wait_for_url_contains(YANDEX_URL)
+
+            assert YANDEX_URL in order_status_page.get_current_url()
 
         with allure.step("Проверить переход по логотипу Самоката"):
-            driver.switch_to.window(old_windows[0])
+            order_status_page.switch_to_window(old_windows[0])
+
             order_status_page.click_samokat_logo()
 
-            WebDriverWait(driver, 10).until(
-                EC.url_to_be(MAIN_PAGE_URL)
-            )
-            assert driver.current_url == MAIN_PAGE_URL
+            order_status_page.wait_for_url_to_be(MAIN_PAGE_URL)
